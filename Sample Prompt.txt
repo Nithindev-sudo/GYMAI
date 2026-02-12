@@ -1,0 +1,114 @@
+### **Phase 1: Context & Requirement Analysis**
+
+**Prompt 0: Context, Tech Stack & Allowed Models**
+*(Copy and paste this entire block first)*
+
+> "I am going to provide you with a PDF containing requirements for a new application. I need you to build this application using a specific Python Tech Stack based on a reference implementation I have.
+> **1. Reference Environment:**
+> * **Base URL:** `https://genailab.tcs.in`
+> * **SSL Verification:** `verify=False` (Must use `httpx.Client` with this setting).
+> * **Libraries:** Streamlit, LangChain, Chroma, pdfminer.six.
+> 
+> 
+> **2. Allowed Model Inventory:**
+> You must strictly use one of the following Model IDs for the LLM and Embeddings. Do not hallucinate other model names.
+> **Embeddings Model:** `azure/genailab-maas-text-embedding-3-large`
+> **LLM List (JSON):**
+> ```json
+> {
+>   "data": [
+>     {"id": "genailab-maas-gpt-35-turbo"},
+>     {"id": "gemini-3-pro-preview"},
+>     {"id": "azure/genailab-maas-gpt-4o-mini"},
+>     {"id": "azure_ai/genailab-maas-DeepSeek-R1"},
+>     {"id": "azure_ai/genailab-maas-Llama-3.2-90B-Vision-Instruct"},
+>     {"id": "azure/genailab-maas-gpt-4.1"},
+>     {"id": "genailab-maas-DeepSeek-V3-0324"},
+>     {"id": "gemini-2.5-pro"}
+>   ]
+> }
+> 
+> ```
+> 
+> 
+> **3. Selection Rule:**
+> * When analyzing the PDF requirements, if the app needs image analysis, pick a Vision model (e.g., `Llama-3.2-90B-Vision-Instruct` or `Phi-3.5-vision-instruct`).
+> * If it requires complex reasoning, pick `DeepSeek-R1` or `gpt-4.1`.
+> * For general chat, default to `DeepSeek-V3-0324` or `gpt-4o`.
+> 
+> 
+> Acknowledge you have received this inventory and the environment rules. Do not generate code yet."
+
+**Prompt 1: PDF Requirement Extraction**
+
+> "Here is the PDF containing the application requirements. Please analyze it and output:
+> 1. **Core Features:** What must the app do?
+> 2. **Model Selection:** Based on the features, which specific Model ID from the inventory provided in Prompt 0 is best suited? Explain why.
+> 3. **UI Components:** What input widgets are needed?"
+> *[Attach PDF here]*
+> 
+> 
+
+---
+
+### **Phase 2: Backend & Logic**
+
+**Prompt 2: Configuration & Helper Functions**
+
+> "Generate a Python file named `config.py` (or a config section) that stores the available models in a dictionary so the user can easily switch them if needed.
+> Then, write the **helper functions** (`get_text_from_file`, `initialize_vector_db`) similar to the reference code.
+> * **Crucial:** Ensure `OpenAIEmbeddings` uses the model `azure/genailab-maas-text-embedding-3-large`.
+> * Ensure the `httpx` client is configured with `verify=False` and passed to the embedding model."
+> 
+> 
+
+**Prompt 3: The LLM Chain**
+
+> "Generate the logic for the RAG chain.
+> * Initialize `ChatOpenAI` using the **Model ID** you selected in Prompt 1.
+> * Pass `base_url="https://genailab.tcs.in"` and `api_key=os.getenv("OPENAI_API_KEY")`.
+> * **Important:** Even though the model might be 'DeepSeek' or 'Gemini', you must use the `ChatOpenAI` class from `langchain_openai` because the endpoint mimics the OpenAI API format.
+> * Create the retrieval chain."
+> 
+> 
+
+---
+
+### **Phase 3: Frontend (Streamlit)**
+
+**Prompt 4: UI Layout & Model Selector**
+
+> "Generate the Streamlit UI code.
+> * Create a sidebar.
+> * **Feature Addition:** Add a `st.selectbox` in the sidebar that allows the user to manually override/select the LLM model from the list defined in the config. Default it to the model you selected in Prompt 1.
+> * Create the file uploader and chat interface."
+> 
+> 
+
+**Prompt 5: Connecting Logic**
+
+> "Write the main application flow:
+> * When a file is uploaded, trigger the vector DB initialization.
+> * When a user sends a message, invoke the chain.
+> * Ensure the `ChatOpenAI` instance is re-initialized if the user changes the model in the sidebar dropdown."
+> 
+> 
+
+---
+
+### **Phase 4: Assembly**
+
+**Prompt 6: Final Code Assembly**
+
+> "Assemble the complete `app.py`.
+> * Include the full list of models in a variable `AVAILABLE_MODELS` at the top.
+> * Ensure all imports and `load_dotenv()` are present.
+> * Verify that `verify=False` is used everywhere."
+> 
+> 
+
+**Prompt 7: Requirements File**
+
+> "Generate the `requirements.txt` file suitable for this stack."
+
+---
